@@ -1,0 +1,156 @@
+funcao eh_espaco(caractere) {
+    retorna caractere == " " ou caractere == "\n" ou caractere == "\r" ou caractere == "\t"
+}
+
+funcao aparar_texto(texto_original) {
+    var texto = "" + texto_original
+    var inicio = 0
+    var fim = texto.tamanho() - 1
+
+    enquanto (inicio < texto.tamanho() e eh_espaco(texto[inicio])) {
+        inicio = inicio + 1
+    }
+
+    enquanto (fim >= inicio e eh_espaco(texto[fim])) {
+        fim = fim - 1
+    }
+
+    se fim < inicio {
+        retorna ""
+    }
+
+    var resultado = ""
+    para (var i = inicio; i <= fim; i = i + 1) {
+        resultado = resultado + texto[i]
+    }
+
+    retorna resultado
+}
+
+funcao termina_com(texto_original, sufixo_original) {
+    var texto = "" + texto_original
+    var sufixo = "" + sufixo_original
+
+    se sufixo.tamanho() > texto.tamanho() {
+        retorna falso
+    }
+
+    var inicio = texto.tamanho() - sufixo.tamanho()
+    para (var i = 0; i < sufixo.tamanho(); i = i + 1) {
+        se texto[inicio + i] != sufixo[i] {
+            retorna falso
+        }
+    }
+
+    retorna verdadeiro
+}
+
+funcao lexar_lmht(codigo_lmht) {
+    var codigo = "" + codigo_lmht
+    var tokens = []
+    var i = 0
+
+    enquanto (i < codigo.tamanho()) {
+        se codigo[i] != "<" {
+            var inicio_texto = i
+            enquanto (i < codigo.tamanho() e codigo[i] != "<") {
+                i = i + 1
+            }
+
+            var texto = ""
+            para (var j = inicio_texto; j < i; j = j + 1) {
+                texto = texto + codigo[j]
+            }
+            texto = "" + aparar_texto(texto)
+            se texto.tamanho() > 0 {
+                tokens.adicionar(["TEXTO", texto, ""])
+            }
+            continua
+        }
+
+        i = i + 1
+        var conteudo_tag = ""
+        var aspas_abertas = ""
+
+        enquanto (i < codigo.tamanho()) {
+            var c = codigo[i]
+
+            se aspas_abertas != "" {
+                conteudo_tag = conteudo_tag + c
+                se c == aspas_abertas {
+                    aspas_abertas = ""
+                }
+                i = i + 1
+                continua
+            }
+
+            se c == "\"" ou c == "'" {
+                aspas_abertas = c
+                conteudo_tag = conteudo_tag + c
+                i = i + 1
+                continua
+            }
+
+            se c == ">" {
+                sustar
+            }
+
+            conteudo_tag = conteudo_tag + c
+            i = i + 1
+        }
+
+        i = i + 1
+        var conteudo = "" + aparar_texto(conteudo_tag)
+        se conteudo.tamanho() == 0 {
+            continua
+        }
+
+        se conteudo[0] == "!" ou conteudo[0] == "?" {
+            continua
+        }
+
+        var fechamento = falso
+        se conteudo[0] == "/" {
+            fechamento = verdadeiro
+            var sem_barra = ""
+            para (var k = 1; k < conteudo.tamanho(); k = k + 1) {
+                sem_barra = sem_barra + conteudo[k]
+            }
+            conteudo = "" + aparar_texto(sem_barra)
+        }
+
+        var auto_fechamento = falso
+        se !fechamento e termina_com(conteudo, "/") {
+            auto_fechamento = verdadeiro
+            var sem_barra_final = ""
+            para (var n = 0; n < conteudo.tamanho() - 1; n = n + 1) {
+                sem_barra_final = sem_barra_final + conteudo[n]
+            }
+            conteudo = "" + aparar_texto(sem_barra_final)
+        }
+
+        var nome = ""
+        var indice = 0
+        enquanto (indice < conteudo.tamanho() e !eh_espaco(conteudo[indice])) {
+            nome = nome + conteudo[indice]
+            indice = indice + 1
+        }
+
+        var atributos = ""
+        enquanto (indice < conteudo.tamanho()) {
+            atributos = atributos + conteudo[indice]
+            indice = indice + 1
+        }
+        atributos = "" + aparar_texto(atributos)
+
+        se fechamento {
+            tokens.adicionar(["FECHAMENTO_TAG", nome.minusculo(), ""])
+        } senao se auto_fechamento {
+            tokens.adicionar(["AUTOFECHAMENTO_TAG", nome.minusculo(), atributos])
+        } senao {
+            tokens.adicionar(["ABERTURA_TAG", nome.minusculo(), atributos])
+        }
+    }
+
+    retorna tokens
+}

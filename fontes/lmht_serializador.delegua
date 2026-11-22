@@ -1,0 +1,13 @@
+var lexador = importar("./lexador/lexador_lmht.delegua")
+var avaliador = importar("./avaliador-sintatico/avaliador_sintatico_lmht.delegua")
+var tradutor = importar("./tradutores/tradutor_html.delegua")
+
+funcao converter_lmht_para_html(codigo_lmht) {
+    var tokens = lexador.lexar_lmht(codigo_lmht)
+    var arvore = avaliador.analisar_tokens_lmht(tokens)
+    retorna tradutor.traduzir_arvore_para_html(arvore)
+}
+
+funcao serializar_lmht_para_html(codigo_lmht) {
+    retorna converter_lmht_para_html(codigo_lmht)
+}

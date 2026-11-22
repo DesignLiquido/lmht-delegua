@@ -1,0 +1,27 @@
+{
+  "nome": "lmht",
+  "descricao": "Serializador LMHT para HTML em Delégua.",
+  "versao": "0.1.0",
+  "realizacoes": ["node", "llvm", "cgd"],
+  "pontoDeEntrada": "fontes/lmht_serializador.delegua",
+  "simbolos": [
+    {
+      "tipo": "funcao",
+      "nome": "converter_lmht_para_html",
+      "tipoRetorno": "texto",
+      "argumentos": [
+        { "nome": "codigo_lmht", "tipo": "texto" }
+      ],
+      "documentacao": "Converte texto LMHT para HTML."
+    },
+    {
+      "tipo": "funcao",
+      "nome": "serializar_lmht_para_html",
+      "tipoRetorno": "texto",
+      "argumentos": [
+        { "nome": "codigo_lmht", "tipo": "texto" }
+      ],
+      "documentacao": "Converte LMHT para HTML e retorna apenas o texto HTML; em erro, retorna nulo."
+    }
+  ]
+}

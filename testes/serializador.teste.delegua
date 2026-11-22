@@ -1,0 +1,321 @@
+importar { grupo, teste, afirmar } de "testes"
+
+var serializador = importar("../fontes/lmht_serializador.delegua")
+
+funcao contem_texto(lista, texto) {
+    para (var i = 0; i < lista.tamanho(); i = i + 1) {
+        se lista[i] == texto {
+            retorna verdadeiro
+        }
+    }
+
+    retorna falso
+}
+
+funcao montar_lmht_para_caso(tag_lmht) {
+    var tags_cabeca = ["base-ligacoes", "base-ligações", "style", "estilo", "meta", "titulo", "título"]
+    var tags_autofechamento = ["area", "área", "campo", "imagem", "coluna", "quebra-linha", "quebra-linha-oportuna", "linha-horizontal"]
+
+    se tag_lmht == "cabeça" {
+        retorna "<lmht><cabeça></cabeça></lmht>"
+    }
+
+    se tag_lmht == "recurso" {
+        retorna "<lmht><corpo><video><recurso destino=\"video.mp4\" tipo=\"video/mp4\" /></video></corpo></lmht>"
+    }
+
+    se tag_lmht == "descricao" ou tag_lmht == "descrição" {
+        retorna "<lmht><corpo><figura><descricao>Legenda</descricao></figura></corpo></lmht>"
+    }
+
+    se contem_texto(tags_cabeca, tag_lmht) {
+        se tag_lmht == "base-ligacoes" ou tag_lmht == "base-ligações" {
+            retorna "<lmht><cabeca><" + tag_lmht + " prefixo=\"https://exemplo.com\" /></cabeca></lmht>"
+        }
+
+        se tag_lmht == "meta" {
+            retorna "<lmht><cabeca><meta codificacao=\"UTF-8\" /></cabeca></lmht>"
+        }
+
+        retorna "<lmht><cabeca><" + tag_lmht + ">X</" + tag_lmht + "></cabeca></lmht>"
+    }
+
+    se contem_texto(tags_autofechamento, tag_lmht) {
+        retorna "<lmht><corpo><" + tag_lmht + " /></corpo></lmht>"
+    }
+
+    retorna "<lmht><corpo><" + tag_lmht + ">X</" + tag_lmht + "></corpo></lmht>"
+}
+
+grupo("Serializador LMHT para HTML", funcao() {
+    teste("converte estrutura básica", funcao() {
+        var lmht = "<lmht><cabeca><titulo>Exemplo</titulo></cabeca><corpo><titulo1>Ola</titulo1><p classe=\"teste\">Mundo</p></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<!DOCTYPE html>"))
+        afirmar.verdadeiro(resultado.inclui("<html>"))
+        afirmar.verdadeiro(resultado.inclui("<head>"))
+        afirmar.verdadeiro(resultado.inclui("<title>Exemplo</title>"))
+        afirmar.verdadeiro(resultado.inclui("<h1>Ola</h1>"))
+        afirmar.verdadeiro(resultado.inclui("<p class=\"teste\">Mundo</p>"))
+    })
+
+    teste("descarta tag reservada conteudo", funcao() {
+        var lmht = "<lmht><corpo><conteudo>Nao sai</conteudo><p>Sim sai</p></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.falso(resultado.inclui("Nao sai"))
+        afirmar.verdadeiro(resultado.inclui("<p>Sim sai</p>"))
+    })
+
+    teste("converte recurso em head e ligacao", funcao() {
+        var lmht = "<lmht><cabeca><recurso tipo=\"stylesheet\" destino=\"/estilo.css\" /></cabeca><corpo><ligacao destino=\"https://designliquido.com.br\" alvo=\"_novo\">Site</ligacao></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<link rel=\"stylesheet\" href=\"/estilo.css\" />"))
+        afirmar.verdadeiro(resultado.inclui("<a href=\"https://designliquido.com.br\" target=\"_blank\">Site</a>"))
+    })
+
+    teste("converte celula de tabela conforme contexto", funcao() {
+        var lmht = "<lmht><corpo><tabela><cabeca-tabela><linha><celula>H1</celula></linha></cabeca-tabela><corpo-tabela><linha><celula>D1</celula></linha></corpo-tabela></tabela></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<th>H1</th>"))
+        afirmar.verdadeiro(resultado.inclui("<td>D1</td>"))
+    })
+
+    teste("converte tags semanticas e formulario", funcao() {
+        var lmht = "<lmht><corpo><cabecalho><titulo2>Topo</titulo2></cabecalho><navegacao><lista-simples><item-lista><ligacao destino=\"/\">Inicio</ligacao></item-lista></lista-simples></navegacao><principal><artigo><paragrafo>Texto</paragrafo><quebra-linha /><linha-horizontal /></artigo><formulario acao=\"/enviar\" metodo=\"post\"><campos><campo tipo=\"texto\" nome=\"nome\" obrigatorio /></campos></formulario></principal><rodape><tempo>2026</tempo></rodape></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<header><h2>Topo</h2></header>"))
+        afirmar.verdadeiro(resultado.inclui("<nav><ul><li><a href=\"/\">Inicio</a></li></ul></nav>"))
+        afirmar.verdadeiro(resultado.inclui("<main><article><p>Texto</p><br /><hr /></article>"))
+        afirmar.verdadeiro(resultado.inclui("<form action=\"/enviar\" method=\"post\"><fieldset><input type=\"texto\" name=\"nome\" required=\"verdadeiro\" /></fieldset></form>"))
+        afirmar.verdadeiro(resultado.inclui("<footer><time>2026</time></footer>"))
+    })
+
+    teste("converte base meta e recurso no corpo", funcao() {
+        var lmht = "<lmht><cabeca><base-ligacoes prefixo=\"https://exemplo.com\" alvo=\"_novo\" /><meta codificacao=\"UTF-8\" /></cabeca><corpo><video controles><recurso destino=\"video.mp4\" tipo=\"video/mp4\" /></video></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<base href=\"https://exemplo.com\" target=\"_blank\" />"))
+        afirmar.verdadeiro(resultado.inclui("<meta charset=\"UTF-8\" />"))
+        afirmar.verdadeiro(resultado.inclui("<video controls=\"verdadeiro\"><source src=\"video.mp4\" type=\"video/mp4\" /></video>"))
+    })
+
+    teste("cobre estruturas adicionais do LMHT", funcao() {
+        var lmht = "<lmht><cabeca><style>body{margin:0;}</style><estilo>html{font-size:14px;}</estilo></cabeca><corpo><endereco>Rua A</endereco><escatel>slot-a</escatel><exemplo>saida</exemplo><figura><imagem origem=\"img.png\" legenda=\"img\" mapa=\"#m1\" /><descricao>Legenda</descricao></figura><grupo-titulos><titulo1>A</titulo1><titulo2>B</titulo2></grupo-titulos><invisivel><paragrafo>X</paragrafo></invisivel><lista-pesquisavel id=\"navegadores\"><opcao valor=\"edge\">Edge</opcao></lista-pesquisavel><mapa nome=\"m1\"><area forma=\"retangular\" coordenadas=\"0,0,10,10\" destino=\"/\" /></mapa><modal aberta>Conteudo</modal><objeto tipo=\"image/svg+xml\" destino=\"obj.svg\"></objeto><resultado>42</resultado><texto-pequeno>miudo</texto-pequeno><tabela><titulo>Tab</titulo><rodape><linha><celula>F</celula></linha></rodape></tabela></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<style>body{margin:0;}</style>"))
+        afirmar.verdadeiro(resultado.inclui("<estilo>html{font-size:14px;}</estilo>"))
+        afirmar.verdadeiro(resultado.inclui("<address>Rua A</address>"))
+        afirmar.verdadeiro(resultado.inclui("<slot>slot-a</slot>"))
+        afirmar.verdadeiro(resultado.inclui("<samp>saida</samp>"))
+        afirmar.verdadeiro(resultado.inclui("<figure><img src=\"img.png\" alt=\"img\" usemap=\"#m1\" /><figcaption>Legenda</figcaption></figure>"))
+        afirmar.verdadeiro(resultado.inclui("<hgroup><h1>A</h1><h2>B</h2></hgroup>"))
+        afirmar.verdadeiro(resultado.inclui("<template><p>X</p></template>"))
+        afirmar.verdadeiro(resultado.inclui("<datalist id=\"navegadores\"><option value=\"edge\">Edge</option></datalist>"))
+        afirmar.verdadeiro(resultado.inclui("<map name=\"m1\"><area shape=\"rect\" coords=\"0,0,10,10\" href=\"/\" /></map>"))
+        afirmar.verdadeiro(resultado.inclui("<dialog open=\"verdadeiro\">Conteudo</dialog>"))
+        afirmar.verdadeiro(resultado.inclui("<object type=\"image/svg+xml\" href=\"obj.svg\"></object>"))
+        afirmar.verdadeiro(resultado.inclui("<output>42</output>"))
+        afirmar.verdadeiro(resultado.inclui("<small>miudo</small>"))
+        afirmar.verdadeiro(resultado.inclui("<table><caption>Tab</caption><tfoot><tr><td>F</td></tr></tfoot></table>"))
+    })
+
+    teste("cobre conjunto amplo de estruturas LMHT", funcao() {
+        var lmht = "<lmht><corpo><secao><artigo><paragrafo><abreviacao titulo=\"HyperText Markup Language\">HTML</abreviacao><negrito>N</negrito><italico>I</italico><sublinhado>U</sublinhado><riscado>S</riscado><sobrescrito>2</sobrescrito><subscrito>2</subscrito><aspas>Q</aspas><citacao>C</citacao><citar>Fonte</citar><codigo>const a=1;</codigo><preformatado>linha</preformatado><envelope-texto>span</envelope-texto><variavel>x</variavel><dados valor=\"42\">id</dados><teclado>Ctrl</teclado><tempo>2026-01-01</tempo></paragrafo></artigo></secao><lista-simples><item-lista>A</item-lista></lista-simples><lista-numerada><item-lista>1</item-lista></lista-numerada><lista-definicoes><termo>T</termo><definicao>D</definicao></lista-definicoes><detalhes><sumario>S</sumario><paragrafo>Corpo</paragrafo></detalhes><divisao><marca>M</marca></divisao><audio origem=\"a.mp3\" controles></audio><canvas>c</canvas><medidor minimo=\"0\" maximo=\"10\" valor=\"5\"></medidor><progresso minimo=\"0\" maximo=\"100\" valor=\"10\"></progresso><sem-script>ns</sem-script><quebra-linha /><quebra-linha-oportuna /><linha-horizontal /></corpo></lmht>"
+        var resultado = serializador.converter_lmht_para_html(lmht)
+
+        afirmar.verdadeiro(resultado.inclui("<section><article>"))
+        afirmar.verdadeiro(resultado.inclui("<abbr title=\"HyperText Markup Language\">HTML</abbr>"))
+        afirmar.verdadeiro(resultado.inclui("<strong>N</strong>"))
+        afirmar.verdadeiro(resultado.inclui("<em>I</em>"))
+        afirmar.verdadeiro(resultado.inclui("<u>U</u>"))
+        afirmar.verdadeiro(resultado.inclui("<s>S</s>"))
+        afirmar.verdadeiro(resultado.inclui("<sup>2</sup>"))
+        afirmar.verdadeiro(resultado.inclui("<sub>2</sub>"))
+        afirmar.verdadeiro(resultado.inclui("<q>Q</q>"))
+        afirmar.verdadeiro(resultado.inclui("<blockquote>C</blockquote>"))
+        afirmar.verdadeiro(resultado.inclui("<cite>Fonte</cite>"))
+        afirmar.verdadeiro(resultado.inclui("<code>const a=1;</code>"))
+        afirmar.verdadeiro(resultado.inclui("<pre>linha</pre>"))
+        afirmar.verdadeiro(resultado.inclui("<span>span</span>"))
+        afirmar.verdadeiro(resultado.inclui("<var>x</var>"))
+        afirmar.verdadeiro(resultado.inclui("<data value=\"42\">id</data>"))
+        afirmar.verdadeiro(resultado.inclui("<kbd>Ctrl</kbd>"))
+        afirmar.verdadeiro(resultado.inclui("<time>2026-01-01</time>"))
+        afirmar.verdadeiro(resultado.inclui("<ul><li>A</li></ul>"))
+        afirmar.verdadeiro(resultado.inclui("<ol><li>1</li></ol>"))
+        afirmar.verdadeiro(resultado.inclui("<dl><dt>T</dt><dd>D</dd></dl>"))
+        afirmar.verdadeiro(resultado.inclui("<details><summary>S</summary><p>Corpo</p></details>"))
+        afirmar.verdadeiro(resultado.inclui("<div><mark>M</mark></div>"))
+        afirmar.verdadeiro(resultado.inclui("<audio src=\"a.mp3\" controls=\"verdadeiro\"></audio>"))
+        afirmar.verdadeiro(resultado.inclui("<canvas>c</canvas>"))
+        afirmar.verdadeiro(resultado.inclui("<meter min=\"0\" max=\"10\" value=\"5\"></meter>"))
+        afirmar.verdadeiro(resultado.inclui("<progress min=\"0\" max=\"100\" value=\"10\"></progress>"))
+        afirmar.verdadeiro(resultado.inclui("<noscript>ns</noscript>"))
+        afirmar.verdadeiro(resultado.inclui("<br />"))
+        afirmar.verdadeiro(resultado.inclui("<wbr></wbr>"))
+        afirmar.verdadeiro(resultado.inclui("<hr />"))
+    })
+
+    teste("matriz de tags da especificacao LMHT", funcao() {
+        var casos = [
+            ["cabeça", "head"],
+            ["base-ligacoes", "base"],
+            ["base-ligações", "base"],
+            ["style", "style"],
+            ["estilo", "estilo"],
+            ["meta", "meta"],
+            ["recurso", "source"],
+            ["titulo", "title"],
+            ["título", "title"],
+            ["abreviacao", "abbr"],
+            ["abreviação", "abbr"],
+            ["aparte", "aside"],
+            ["area", "area"],
+            ["área", "area"],
+            ["area-texto", "textarea"],
+            ["área-texto", "textarea"],
+            ["artigo", "article"],
+            ["aspas", "q"],
+            ["audio", "audio"],
+            ["áudio", "audio"],
+            ["botao", "button"],
+            ["botão", "button"],
+            ["cabecalho", "header"],
+            ["cabeçalho", "header"],
+            ["canvas", "canvas"],
+            ["citacao", "blockquote"],
+            ["citação", "blockquote"],
+            ["citar", "cite"],
+            ["codigo", "code"],
+            ["código", "code"],
+            ["conteudo", ""],
+            ["conteúdo", ""],
+            ["dados", "data"],
+            ["definicao", "dfn"],
+            ["definição", "dfn"],
+            ["detalhes", "details"],
+            ["sumario", "summary"],
+            ["sumário", "summary"],
+            ["divisao", "div"],
+            ["divisão", "div"],
+            ["endereco", "address"],
+            ["endereço", "address"],
+            ["envelope-texto", "span"],
+            ["escatel", "slot"],
+            ["etiqueta", "label"],
+            ["excluido", "del"],
+            ["excluído", "del"],
+            ["exemplo", "samp"],
+            ["figura", "figure"],
+            ["descricao", "figcaption"],
+            ["descrição", "figcaption"],
+            ["formulario", "form"],
+            ["formulário", "form"],
+            ["campos", "fieldset"],
+            ["campo", "input"],
+            ["grupo-titulos", "hgroup"],
+            ["grupo-títulos", "hgroup"],
+            ["imagem", "img"],
+            ["inserido", "ins"],
+            ["invisivel", "template"],
+            ["invisível", "template"],
+            ["italico", "em"],
+            ["itálico", "em"],
+            ["ligacao", "a"],
+            ["ligação", "a"],
+            ["linha-horizontal", "hr"],
+            ["lista-definicoes", "dl"],
+            ["lista-definições", "dl"],
+            ["termo", "dt"],
+            ["lista-numerada", "ol"],
+            ["lista-pesquisavel", "datalist"],
+            ["lista-pesquisável", "datalist"],
+            ["opcao", "option"],
+            ["opção", "option"],
+            ["lista-simples", "ul"],
+            ["item-lista", "li"],
+            ["mapa", "map"],
+            ["marca", "mark"],
+            ["medidor", "meter"],
+            ["modal", "dialog"],
+            ["navegacao", "nav"],
+            ["navegação", "nav"],
+            ["n", "strong"],
+            ["negrito", "strong"],
+            ["objeto", "object"],
+            ["p", "p"],
+            ["paragrafo", "p"],
+            ["parágrafo", "p"],
+            ["preformatado", "pre"],
+            ["principal", "main"],
+            ["progresso", "progress"],
+            ["quebra-linha", "br"],
+            ["quebra-linha-oportuna", "wbr"],
+            ["resultado", "output"],
+            ["riscado", "s"],
+            ["rodape", "footer"],
+            ["rodapé", "footer"],
+            ["script", "script"],
+            ["secao", "section"],
+            ["seção", "section"],
+            ["selecao", "select"],
+            ["seleção", "select"],
+            ["grupo-opcoes", "optgroup"],
+            ["grupo-opções", "optgroup"],
+            ["opçao", "option"],
+            ["sem-script", "noscript"],
+            ["sobrescrito", "sup"],
+            ["subpagina", "iframe"],
+            ["subpágina", "iframe"],
+            ["sublinhado", "u"],
+            ["subscrito", "sub"],
+            ["tabela", "table"],
+            ["grupo-colunas", "colgroup"],
+            ["coluna", "col"],
+            ["cabeca-tabela", "thead"],
+            ["cabeça-tabela", "thead"],
+            ["linha", "tr"],
+            ["celula", "td"],
+            ["célula", "td"],
+            ["corpo-tabela", "tbody"],
+            ["teclado", "kbd"],
+            ["tempo", "time"],
+            ["texto-pequeno", "small"],
+            ["titulo1", "h1"],
+            ["título1", "h1"],
+            ["titulo2", "h2"],
+            ["título2", "h2"],
+            ["titulo3", "h3"],
+            ["título3", "h3"],
+            ["titulo4", "h4"],
+            ["título4", "h4"],
+            ["titulo5", "h5"],
+            ["título5", "h5"],
+            ["titulo6", "h6"],
+            ["título6", "h6"],
+            ["variavel", "var"],
+            ["variável", "var"],
+            ["video", "video"],
+            ["vídeo", "video"]
+        ]
+
+        para (var i = 0; i < casos.tamanho(); i = i + 1) {
+            var tag_lmht = casos[i][0]
+            var tag_html = casos[i][1]
+            var lmht = montar_lmht_para_caso(tag_lmht)
+            var resultado = serializador.converter_lmht_para_html(lmht)
+
+            se tag_html == "" {
+                afirmar.falso(resultado.inclui(">" + "X" + "</" + tag_lmht + ">"))
+            } senao {
+                afirmar.verdadeiro(resultado.inclui("<" + tag_html))
+            }
+        }
+    })
+})

@@ -1,0 +1,452 @@
+var MAPEAMENTO_TAGS = {
+    "lmht": "html",
+    "cabeca": "head",
+    "cabeça": "head",
+    "corpo": "body",
+    "cabecalho": "header",
+    "cabeçalho": "header",
+    "rodape": "footer",
+    "rodapé": "footer",
+    "principal": "main",
+    "secao": "section",
+    "seção": "section",
+    "artigo": "article",
+    "aparte": "aside",
+    "navegacao": "nav",
+    "navegação": "nav",
+    "titulo": "title",
+    "título": "title",
+    "style": "style",
+    "estilo": "estilo",
+    "titulo1": "h1",
+    "título1": "h1",
+    "titulo2": "h2",
+    "título2": "h2",
+    "titulo3": "h3",
+    "título3": "h3",
+    "titulo4": "h4",
+    "título4": "h4",
+    "titulo5": "h5",
+    "título5": "h5",
+    "titulo6": "h6",
+    "título6": "h6",
+    "paragrafo": "p",
+    "parágrafo": "p",
+    "p": "p",
+    "n": "strong",
+    "negrito": "strong",
+    "italico": "em",
+    "itálico": "em",
+    "sublinhado": "u",
+    "sobrescrito": "sup",
+    "subscrito": "sub",
+    "riscado": "s",
+    "marca": "mark",
+    "aspas": "q",
+    "citacao": "blockquote",
+    "citação": "blockquote",
+    "citar": "cite",
+    "abreviacao": "abbr",
+    "abreviação": "abbr",
+    "codigo": "code",
+    "código": "code",
+    "preformatado": "pre",
+    "envelope-texto": "span",
+    "divisao": "div",
+    "divisão": "div",
+    "endereco": "address",
+    "endereço": "address",
+    "escatel": "slot",
+    "exemplo": "samp",
+    "figura": "figure",
+    "descricao": "figcaption",
+    "descrição": "figcaption",
+    "grupo-titulos": "hgroup",
+    "grupo-títulos": "hgroup",
+    "detalhes": "details",
+    "sumario": "summary",
+    "sumário": "summary",
+    "invisivel": "template",
+    "invisível": "template",
+    "teclado": "kbd",
+    "texto-pequeno": "small",
+    "variavel": "var",
+    "variável": "var",
+    "inserido": "ins",
+    "excluido": "del",
+    "excluído": "del",
+    "dados": "data",
+    "tempo": "time",
+    "ligacao": "a",
+    "ligação": "a",
+    "imagem": "img",
+    "audio": "audio",
+    "áudio": "audio",
+    "video": "video",
+    "vídeo": "video",
+    "subpagina": "iframe",
+    "subpágina": "iframe",
+    "canvas": "canvas",
+    "lista-simples": "ul",
+    "lista-numerada": "ol",
+    "lista-pesquisavel": "datalist",
+    "lista-pesquisável": "datalist",
+    "lista-definicoes": "dl",
+    "lista-definições": "dl",
+    "termo": "dt",
+    "item-lista": "li",
+    "mapa": "map",
+    "selecao": "select",
+    "seleção": "select",
+    "opcao": "option",
+    "opção": "option",
+    "opçao": "option",
+    "grupo-opcoes": "optgroup",
+    "grupo-opções": "optgroup",
+    "formulario": "form",
+    "formulário": "form",
+    "campos": "fieldset",
+    "campo": "input",
+    "area-texto": "textarea",
+    "área-texto": "textarea",
+    "botao": "button",
+    "botão": "button",
+    "etiqueta": "label",
+    "modal": "dialog",
+    "objeto": "object",
+    "resultado": "output",
+    "tabela": "table",
+    "cabeca-tabela": "thead",
+    "cabeça-tabela": "thead",
+    "corpo-tabela": "tbody",
+    "rodape-tabela": "tfoot",
+    "rodapé-tabela": "tfoot",
+    "linha": "tr",
+    "grupo-colunas": "colgroup",
+    "coluna": "col",
+    "quebra-linha": "br",
+    "quebra-linha-oportuna": "wbr",
+    "linha-horizontal": "hr",
+    "sem-script": "noscript",
+    "script": "script",
+    "base-ligacoes": "base",
+    "base-ligações": "base",
+    "medidor": "meter",
+    "progresso": "progress",
+    "meta": "meta"
+}
+
+var MAPEAMENTO_ATRIBUTOS = {
+    "classe": "class",
+    "id": "id",
+    "titulo": "title",
+    "título": "title",
+    "estilo": "style",
+    "idioma": "lang",
+    "direcao-texto": "dir",
+    "direção-texto": "dir",
+    "nome": "name",
+    "formulario": "form",
+    "formulário": "form",
+    "valor": "value",
+    "origem": "src",
+    "coordenadas": "coords",
+    "forma": "shape",
+    "mapa": "usemap",
+    "largura": "width",
+    "altura": "height",
+    "largura-maxima": "maxlength",
+    "largura-máxima": "maxlength",
+    "legenda": "alt",
+    "controles": "controls",
+    "inicio-automatico": "autoplay",
+    "início-automático": "autoplay",
+    "mudo": "muted",
+    "repetir": "loop",
+    "autofoco": "autofocus",
+    "obrigatorio": "required",
+    "obrigatório": "required",
+    "desabilitado": "disabled",
+    "desabilitada": "disabled",
+    "somente-leitura": "readonly",
+    "para": "for",
+    "acao": "action",
+    "ação": "action",
+    "metodo": "method",
+    "método": "method",
+    "codificacao": "enctype",
+    "codificação": "enctype",
+    "linhas": "rows",
+    "colunas": "cols",
+    "dica-campo": "placeholder",
+    "minimo": "min",
+    "mínimo": "min",
+    "maximo": "max",
+    "máximo": "max",
+    "diretiva-http": "http-equiv",
+    "conteudo": "content",
+    "conteúdo": "content",
+    "codificacao-formulario": "formenctype",
+    "codificação-formulário": "formenctype",
+    "metodo-formulario": "formmethod",
+    "método-formulário": "formmethod",
+    "acao-formulario": "formaction",
+    "ação-formulário": "formaction",
+    "alvo-formulario": "formtarget",
+    "alvo-formulário": "formtarget",
+    "nao-validar-formulario": "formnovalidate",
+    "não-validar-formulário": "formnovalidate",
+    "selecionado": "selected",
+    "aberta": "open",
+    "destino": "href",
+    "tipo": "type",
+    "alvo": "target"
+}
+
+var TAGS_SEM_TRADUCAO = {
+    "conteudo": verdadeiro,
+    "conteúdo": verdadeiro
+}
+
+var TAGS_SEM_FECHAMENTO = {
+    "base": verdadeiro,
+    "meta": verdadeiro,
+    "link": verdadeiro,
+    "source": verdadeiro,
+    "img": verdadeiro,
+    "input": verdadeiro,
+    "col": verdadeiro,
+    "area": verdadeiro,
+    "br": verdadeiro,
+    "hr": verdadeiro
+}
+
+var MAPEAMENTO_ALVOS = {
+    "_mesmo": "_self",
+    "_novo": "_blank",
+    "_pai": "_parent",
+    "_topo": "_top"
+}
+
+funcao eh_espaco(caractere) {
+    retorna caractere == " " ou caractere == "\n" ou caractere == "\r" ou caractere == "\t"
+}
+
+funcao contem_em_lista(lista, item) {
+    para (var i = 0; i < lista.tamanho(); i = i + 1) {
+        se lista[i] == item {
+            retorna verdadeiro
+        }
+    }
+
+    retorna falso
+}
+
+funcao mapear_tag(nome_lmht, pilha_html) {
+    se TAGS_SEM_TRADUCAO.contem(nome_lmht) {
+        retorna nulo
+    }
+
+    se nome_lmht == "definicao" ou nome_lmht == "definição" {
+        se contem_em_lista(pilha_html, "dl") {
+            retorna "dd"
+        }
+        retorna "dfn"
+    }
+
+    se nome_lmht == "descricao" ou nome_lmht == "descrição" {
+        se contem_em_lista(pilha_html, "figure") {
+            retorna "figcaption"
+        }
+    }
+
+    se nome_lmht == "area" ou nome_lmht == "área" {
+        retorna "area"
+    }
+
+    se nome_lmht == "recurso" {
+        se pilha_html.tamanho() > 0 e pilha_html[pilha_html.tamanho() - 1] == "head" {
+            retorna "link"
+        }
+
+        retorna "source"
+    }
+
+    se nome_lmht == "celula" ou nome_lmht == "célula" {
+        se contem_em_lista(pilha_html, "thead") {
+            retorna "th"
+        }
+        retorna "td"
+    }
+
+    se nome_lmht == "rodape" ou nome_lmht == "rodapé" {
+        se contem_em_lista(pilha_html, "table") {
+            retorna "tfoot"
+        }
+    }
+
+    se nome_lmht == "titulo" ou nome_lmht == "título" {
+        se contem_em_lista(pilha_html, "table") {
+            retorna "caption"
+        }
+    }
+
+    se MAPEAMENTO_TAGS.contem(nome_lmht) {
+        retorna MAPEAMENTO_TAGS[nome_lmht]
+    }
+
+    retorna nome_lmht
+}
+
+funcao converter_atributos(tag_lmht, tag_html, atributos_texto) {
+    var atributos = "" + atributos_texto
+    var resultado = ""
+    var i = 0
+
+    enquanto (i < atributos.tamanho()) {
+        enquanto (i < atributos.tamanho() e eh_espaco(atributos[i])) {
+            i = i + 1
+        }
+
+        se i >= atributos.tamanho() {
+            sustar
+        }
+
+        var nome = ""
+        enquanto (i < atributos.tamanho() e !eh_espaco(atributos[i]) e atributos[i] != "=") {
+            nome = nome + atributos[i]
+            i = i + 1
+        }
+
+        enquanto (i < atributos.tamanho() e eh_espaco(atributos[i])) {
+            i = i + 1
+        }
+
+        var valor = ""
+        se i < atributos.tamanho() e atributos[i] == "=" {
+            i = i + 1
+            enquanto (i < atributos.tamanho() e eh_espaco(atributos[i])) {
+                i = i + 1
+            }
+
+            se i < atributos.tamanho() e (atributos[i] == "\"" ou atributos[i] == "'") {
+                var aspas = atributos[i]
+                i = i + 1
+                enquanto (i < atributos.tamanho() e atributos[i] != aspas) {
+                    valor = valor + atributos[i]
+                    i = i + 1
+                }
+                i = i + 1
+            } senao {
+                enquanto (i < atributos.tamanho() e !eh_espaco(atributos[i])) {
+                    valor = valor + atributos[i]
+                    i = i + 1
+                }
+            }
+        } senao {
+            valor = "verdadeiro"
+        }
+
+        var nome_lmht = nome.minusculo()
+        var nome_html = nome_lmht
+        se MAPEAMENTO_ATRIBUTOS.contem(nome_lmht) {
+            nome_html = MAPEAMENTO_ATRIBUTOS[nome_lmht]
+        }
+
+        se (tag_lmht == "ligacao" ou tag_lmht == "ligação") e nome_lmht == "alvo" {
+            var alvo = valor.minusculo()
+            se MAPEAMENTO_ALVOS.contem(alvo) {
+                valor = MAPEAMENTO_ALVOS[alvo]
+            }
+        }
+
+        se (tag_lmht == "base-ligacoes" ou tag_lmht == "base-ligações") e nome_lmht == "alvo" {
+            var alvo_base = valor.minusculo()
+            se MAPEAMENTO_ALVOS.contem(alvo_base) {
+                valor = MAPEAMENTO_ALVOS[alvo_base]
+            }
+        }
+
+        se (tag_lmht == "base-ligacoes" ou tag_lmht == "base-ligações") e nome_lmht == "prefixo" {
+            nome_html = "href"
+        }
+
+        se (tag_lmht == "meta") e (nome_lmht == "codificacao" ou nome_lmht == "codificação") {
+            nome_html = "charset"
+        }
+
+        se (tag_lmht == "area" ou tag_lmht == "área") e nome_lmht == "forma" {
+            se valor == "retangular" {
+                valor = "rect"
+            } senao se valor == "circular" {
+                valor = "circle"
+            } senao se valor == "poligono" ou valor == "polígono" {
+                valor = "poly"
+            } senao se valor == "padrao" ou valor == "padrão" {
+                valor = "default"
+            }
+        }
+
+        se tag_lmht == "recurso" {
+            se nome_lmht == "destino" {
+                se tag_html == "link" {
+                    nome_html = "href"
+                } senao {
+                    nome_html = "src"
+                }
+            } senao se nome_lmht == "tipo" {
+                se tag_html == "link" {
+                    nome_html = "rel"
+                } senao {
+                    nome_html = "type"
+                }
+            }
+        }
+
+        resultado = resultado + " " + nome_html + "=\"" + valor + "\""
+    }
+
+    retorna resultado
+}
+
+funcao traduzir_no(no, pilha_html) {
+    var tipo_no = no[0]
+    se tipo_no == "TEXTO" {
+        retorna no[1]
+    }
+
+    var nome_lmht = no[1]
+    var atributos_lmht = no[2]
+    var filhos = no[3]
+
+    var nome_html = mapear_tag(nome_lmht, pilha_html)
+    se nome_html == nulo {
+        retorna ""
+    }
+
+    var atributos_html = converter_atributos(nome_lmht, nome_html, atributos_lmht)
+    se TAGS_SEM_FECHAMENTO.contem(nome_html) e filhos.tamanho() == 0 {
+        retorna "<" + nome_html + atributos_html + " />"
+    }
+
+    pilha_html.adicionar(nome_html)
+    var conteudo = ""
+    para (var i = 0; i < filhos.tamanho(); i = i + 1) {
+        conteudo = conteudo + traduzir_no(filhos[i], pilha_html)
+    }
+    pilha_html.removerUltimo()
+
+    retorna "<" + nome_html + atributos_html + ">" + conteudo + "</" + nome_html + ">"
+}
+
+funcao traduzir_arvore_para_html(arvore) {
+    var html = "<!DOCTYPE html>"
+    var filhos = arvore[3]
+    var pilha_html = []
+
+    para (var i = 0; i < filhos.tamanho(); i = i + 1) {
+        html = html + traduzir_no(filhos[i], pilha_html)
+    }
+
+    retorna html
+}

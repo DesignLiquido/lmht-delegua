@@ -1,0 +1,44 @@
+funcao criar_no_elemento(nome, atributos) {
+    retorna ["ELEMENTO", nome, atributos, []]
+}
+
+funcao criar_no_texto(valor) {
+    retorna ["TEXTO", valor]
+}
+
+funcao analisar_tokens_lmht(tokens) {
+    var raiz = criar_no_elemento("__raiz__", "")
+    var pilha = [raiz]
+
+    para (var i = 0; i < tokens.tamanho(); i = i + 1) {
+        var token_atual = tokens[i]
+        var tipo_token = token_atual[0]
+
+        se tipo_token == "TEXTO" {
+            var no_texto = criar_no_texto(token_atual[1])
+            pilha[pilha.tamanho() - 1][3].adicionar(no_texto)
+            continua
+        }
+
+        se tipo_token == "ABERTURA_TAG" {
+            var no_abertura = criar_no_elemento(token_atual[1], token_atual[2])
+            pilha[pilha.tamanho() - 1][3].adicionar(no_abertura)
+            pilha.adicionar(no_abertura)
+            continua
+        }
+
+        se tipo_token == "AUTOFECHAMENTO_TAG" {
+            var no_auto = criar_no_elemento(token_atual[1], token_atual[2])
+            pilha[pilha.tamanho() - 1][3].adicionar(no_auto)
+            continua
+        }
+
+        se tipo_token == "FECHAMENTO_TAG" {
+            se pilha.tamanho() > 1 {
+                pilha.removerUltimo()
+            }
+        }
+    }
+
+    retorna raiz
+}
